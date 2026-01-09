@@ -13,10 +13,10 @@ protocol ProductRepositoryProtocol {
 }
 
 class ProductRepository: ProductRepositoryProtocol {
-    private let networkService: NetworkService
+    private let networkService: NetworkServiceProtocol
     private let cache = NSCache<NSString, NSData>()
     
-    init(networkService: NetworkService = .shared) {
+    init(networkService: NetworkServiceProtocol = NetworkService.shared) {
         self.networkService = networkService
     }
     
