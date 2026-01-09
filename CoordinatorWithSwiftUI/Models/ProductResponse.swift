@@ -16,7 +16,7 @@ struct ProductResponse: Codable {
 }
 
 // MARK: - Product Model
-struct Product: Codable, Identifiable {
+struct Product: Codable, Identifiable, Equatable, Hashable {
     let id: Int
     let title: String
     let description: String

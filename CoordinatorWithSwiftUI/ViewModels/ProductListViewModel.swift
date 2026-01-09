@@ -18,9 +18,10 @@ class ProductListViewModel: ObservableObject {
     
     private let repository: ProductRepositoryProtocol
     private var currentSkip = 0
-    private let limit = 10
+    private let limit = 20
     private var totalProducts = 0
     private var canLoadMore = true
+    private var allProducts: [Product] = []
     
     init(repository: ProductRepositoryProtocol) {
         self.repository = repository
@@ -34,8 +35,8 @@ class ProductListViewModel: ObservableObject {
         
         do {
             let fetchedProducts = try await repository.fetchProducts(limit: limit, skip: currentSkip)
-            self.products = fetchedProducts
-            self.totalProducts = fetchedProducts.count
+            self.allProducts.append(contentsOf: fetchedProducts)
+            self.products = allProducts
             self.currentSkip += fetchedProducts.count
             self.canLoadMore = fetchedProducts.count == limit
         } catch {
@@ -51,11 +52,22 @@ class ProductListViewModel: ObservableObject {
         
         do {
             let fetchedProducts = try await repository.fetchProducts(limit: limit, skip: currentSkip)
-            self.products.append(contentsOf: fetchedProducts)
+            self.allProducts.append(contentsOf: fetchedProducts)
+            self.products = allProducts
             self.currentSkip += fetchedProducts.count
             self.canLoadMore = fetchedProducts.count == limit
         } catch {
             handleError(error)
+        }
+    }
+    
+    func searchProducts(by text: String) {
+        if text.isEmpty {
+            products = allProducts
+        } else {
+            products = allProducts.filter { product in
+                product.title.lowercased().contains(text.lowercased())
+            }
         }
     }
     
