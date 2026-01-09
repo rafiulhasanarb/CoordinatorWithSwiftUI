@@ -14,7 +14,11 @@ enum NetworkError: Error {
     case unknown(Error)
 }
 
-class NetworkService {
+protocol NetworkServiceProtocol {
+    func fetch<T: Decodable>(from endpoint: String) async throws -> T
+}
+
+class NetworkService: NetworkServiceProtocol {
     static let shared = NetworkService()
     private init() {}
     
